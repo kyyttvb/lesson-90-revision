@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>City Rules, Routes & Smart Apps — Review Lesson</title>
+<link rel="icon" type="image/png" href="favicon.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Distinct pastel/modern gradient theme per slide */
+    .theme-0 { background: linear-gradient(135deg, #f3e8ff 0%, #e0e7ff 50%, #dbeafe 100%); }
+    .theme-1 { background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 50%, #fed7aa 100%); }
+    .theme-2 { background: linear-gradient(135deg, #ecfdf5 0%, #ccfbf1 50%, #d1fae5 100%); }
+    .theme-3 { background: linear-gradient(135deg, #fefce8 0%, #ecfccb 50%, #d9f99d 100%); }
+    .theme-4 { background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 50%, #99f6e4 100%); }
+    .theme-5 { background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #bae6fd 100%); }
+    .theme-6 { background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 50%, #c7d2fe 100%); }
+    .theme-7 { background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 50%, #fecdd3 100%); }
+    .theme-8 { background: linear-gradient(135deg, #faf5ff 0%, #fce7f3 50%, #fbcfe8 100%); }
+    .theme-9 { background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 50%, #fde68a 100%); }
+    .theme-10 { background: linear-gradient(135deg, #ecfdf5 0%, #cffafe 50%, #a5f3fc 100%); }
+    .theme-11 { background: linear-gradient(135deg, #ede9fe 0%, #dbeafe 50%, #e0e7ff 100%); }
+
+    .slide {
+      display: none;
+      animation: fadeSlide 0.35s ease;
+    }
+    .slide.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .bar-fill {
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .option-btn.selected {
+      background-color: #1e293b !important;
+      color: #ffffff !important;
+      border-color: #1e293b !important;
+    }
+
+    .option-btn.correct {
+      background-color: #dcfce7 !important;
+      color: #166534 !important;
+      border-color: #22c55e !important;
+      font-weight: 700;
+    }
+
+    .option-btn.wrong {
+      background-color: #ffe4e6 !important;
+      color: #9f1239 !important;
+      border-color: #f43f5e !important;
+      font-weight: 700;
+    }
+
+    /* Cloud transition overlay for practice portal */
+    .cloud-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      pointer-events: none;
+      opacity: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 30% 40%, rgba(255,255,255,0.98) 0%, rgba(224,242,254,0.96) 55%, rgba(186,230,253,0.94) 100%);
+      transition: opacity 0.45s ease;
+    }
+    .cloud-overlay.active {
+      pointer-events: auto;
+      opacity: 1;
+    }
+    .cloud-puff {
+      position: absolute;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 20px 50px rgba(14, 116, 144, 0.14);
+      transform: scale(0.5);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+    }
+    .cloud-overlay.active .cloud-puff {
+      transform: scale(1.25);
+    }
+    @keyframes floatCloud {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .cloud-float {
+      animation: floatCloud 3.2s ease-in-out infinite;
+    }
+
+    /* Fullscreen embedded practice mode */
+    .practice-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      background: #0f172a;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      margin: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    .practice-fullscreen .practice-topbar {
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(10px);
+      color: #f8fafc;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 10px 16px;
+      margin-bottom: 0;
+    }
+    .practice-fullscreen .practice-frame-box {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      border: 0;
+      border-radius: 0;
+    }
+    .practice-fullscreen .practice-fallback-note {
+      display: none;
+    }
+  </style>
+</head>
+<body class="theme-0 text-slate-800 flex flex-col min-h-screen">
+
+  <!-- CLOUD TRANSITION OVERLAY -->
+  <div id="cloud-transition" class="cloud-overlay" aria-hidden="true">
+    <div class="cloud-puff w-72 h-72 -top-16 -left-16"></div>
+    <div class="cloud-puff w-96 h-96 top-10 right-[-5rem]"></div>
+    <div class="cloud-puff w-80 h-80 bottom-[-4rem] left-1/4"></div>
+    <div class="relative z-10 text-center px-6 cloud-float">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sky-100 text-sky-800 text-xs font-extrabold uppercase tracking-wider mb-3 shadow-sm">
+        ☁️ City Portal
+      </div>
+      <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">Head to the City for Practice</div>
+      <div class="text-sm text-slate-600 mt-1">Завантажуємо інтерактивну карту...</div>
+    </div>
+  </div>
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-slate-200/70">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white font-extrabold text-sm flex items-center justify-center shadow-sm shrink-0">
+          EN
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm font-bold text-slate-900 truncate">City Rules, Routes & Smart Apps</h1>
+          <p class="text-[11px] text-slate-500 font-medium" id="header-slide-label">Слайд 1 із 12 · Титульний</p>
+        </div>
+      </div>
+
+      <!-- Slide indicator dots -->
+      <div class="hidden md:flex items-center gap-1.5" id="slide-dots"></div>
+
+      <!-- Score badge -->
+      <div class="shrink-0">
+        <span class="text-xs font-semibold px-3 py-1.5 rounded-full bg-white/90 border border-slate-200 text-slate-700 shadow-sm">
+          Бали: <span id="live-score" class="text-slate-900 font-extrabold">0</span>/<span id="live-total">56</span>
+        </span>
+      </div>
+    </div>
+    <div class="w-full h-1.5 bg-slate-200/60">
+      <div id="top-progress" class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bar-fill" style="width: 8.33%;"></div>
+    </div>
+  </header>
+
+  <!-- MAIN SLIDES CONTAINER -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- SLIDE 1: INTRO -->
+    <section class="slide active" data-slide="0" data-theme="theme-0" data-label="Титульний">
+      <div class="bg-white/90 backdrop-blur-md rounded-3xl p-7 sm:p-12 shadow-xl border border-white text-center">
+        <span class="inline-block text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-100 px-3.5 py-1.5 rounded-full mb-4">
+          Інтерактивний урок повторення · 50–60 хв
+        </span>
+        <h2 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight mb-4">
+          City Rules, Routes &amp; Smart Apps
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed mb-8">
+          Повторення тем: <strong>місця в місті й напрямки</strong> (Lesson 87), <strong>гаджети й цифрові дії</strong> (Lesson 88) та <strong>наказовий спосіб + must / mustn’t</strong> (Lesson 89). Усі відповіді після натискання <strong>«Перевірити»</strong> фіксуються назавжди!
+        </p>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl mx-auto mb-9 text-left">
+          <div class="p-3.5 rounded-2xl bg-orange-50 border border-orange-200/70">
+            <div class="text-[11px] font-bold text-orange-700 uppercase">Слайд 2</div>
+            <div class="text-sm font-bold text-slate-900 mt-0.5">Warm-up</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200/70">
+            <div class="text-[11px] font-bold text-emerald-700 uppercase">Слайди 3–5</div>
+            <div class="text-sm font-bold text-slate-900 mt-0.5">Vocabulary</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200/70">
+            <div class="text-[11px] font-bold text-sky-700 uppercase">Слайди 6–8</div>
+            <div class="text-sm font-bold text-slate-900 mt-0.5">Grammar</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-fuchsia-50 border border-fuchsia-200/70">
+            <div class="text-[11px] font-bold text-fuchsia-700 uppercase">Слайди 9–12</div>
+            <div class="text-sm font-bold text-slate-900 mt-0.5">Video, Practice &amp; Final</div>
+          </div>
+        </div>
+
+        <button onclick="goToSlide(1)" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-base shadow-lg hover:shadow-xl hover:scale-[1.02] transition">
+          Почати урок →
+        </button>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: WARM-UP -->
+    <section class="slide" data-slide="1" data-theme="theme-1" data-label="Warm-up">
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-orange-700 bg-orange-100 px-3 py-1 rounded-full mb-2">Слайд 2 · Warm-up</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Guess the Spot in 3 Clues</h2>
+          <p class="text-sm text-slate-700 mt-1">Прочитай три підказки й обери правильне місце в місті.</p>
+        </div>
+        <div class="text-xs font-bold text-orange-900 bg-white/85 px-3.5 py-2 rounded-xl border border-orange-200 self-start">
+          Результат: <span id="cat-warmup-score">0</span>/3
+        </div>
+      </div>
+
+      <div id="warmup-container" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6"></div>
+
+      <div class="flex items-center justify-between gap-4 bg-white/75 backdrop-blur-sm p-4 rounded-2xl border border-white">
+        <span id="warmup-status" class="text-xs sm:text-sm font-medium text-slate-600">Обери відповідь у всіх 3 картках перед перевіркою.</span>
+        <button id="check-warmup-btn" onclick="checkWarmup()" class="px-6 py-3 rounded-xl bg-orange-600 text-white text-sm font-bold hover:bg-orange-700 transition shadow-md shrink-0">
+          Перевірити
+        </button>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: VOCABULARY LAB -->
+    <section class="slide" data-slide="2" data-theme="theme-2" data-label="Vocabulary Lab">
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full mb-2">Слайд 3 · Vocabulary Lab</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Meaning &amp; Action Sort</h2>
+          <p class="text-sm text-slate-700 mt-1">У кожному ряду зайве слово обирається за <strong>сенсом</strong> (однакова частина мови). Нижче — сортування дієслів.</p>
+        </div>
+        <div class="text-xs font-bold text-emerald-900 bg-white/85 px-3.5 py-2 rounded-xl border border-emerald-200 self-start">
+          Результат: <span id="cat-vocab-score">0</span>/11
+        </div>
+      </div>
+
+      <div class="bg-white/90 rounded-3xl p-5 sm:p-6 shadow-md border border-white mb-5">
+        <h3 class="text-base font-extrabold text-slate-900 mb-3">A. Знайди зайве слово за сенсом (3 бали)</h3>
+        <div id="vocab-odd-container" class="space-y-4"></div>
+      </div>
+
+      <div class="bg-white/90 rounded-3xl p-5 sm:p-6 shadow-md border border-white mb-6">
+        <h3 class="text-base font-extrabold text-slate-900 mb-1">B. Розподіли дієслова (8 балів)</h3>
+        <p class="text-xs text-slate-500 mb-4">Де це зазвичай роблять: лише в телефоні (<strong>APP</strong>), лише на вулиці (<strong>STREET</strong>) чи в обох випадках (<strong>BOTH</strong>)?</p>
+        <div id="vocab-sort-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+
+      <div class="flex items-center justify-between gap-4 bg-white/75 backdrop-blur-sm p-4 rounded-2xl border border-white">
+        <span id="vocab-status" class="text-xs sm:text-sm font-medium text-slate-600">Виконай частини A і B перед перевіркою.</span>
+        <button id="check-vocab-btn" onclick="checkVocab()" class="px-6 py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition shadow-md shrink-0">
+          Перевірити лексику
+        </button>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: VOCABULARY CHALLENGE (CONTEXT CLOZE) -->
+    <section class="slide" data-slide="3" data-theme="theme-3" data-label="Vocab Challenge I">
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-lime-800 bg-lime-100 px-3 py-1 rounded-full mb-2">Слайд 4 · Vocabulary Challenge I</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Context Cloze: 7 sentences</h2>
+          <p class="text-sm text-slate-700 mt-1">Обери правильне слово за змістом для кожного речення, а потім натисни <strong>«Перевірити»</strong>.</p>
+        </div>
+        <div class="text-xs font-bold text-lime-900 bg-white/85 px-3.5 py-2 rounded-xl border border-lime-200 self-start">
+          Результат: <span id="cat-vocabChallenge-score">0</span>/7
+        </div>
+      </div>
+
+      <div id="vocab-cloze-container" class="space-y-3.5 mb-6"></div>
+
+      <div class="flex items-center justify-between gap-4 bg-white/75 backdrop-blur-sm p-4 rounded-2xl border border-white">
+        <span id="vocab-cloze-status" class="text-xs sm:text-sm font-medium text-slate-600">Обери слова у всіх 7 реченнях перед перевіркою.</span>
+        <button id="check-vocab-cloze-btn" onclick="checkVocabCloze()" class="px-6 py-3 rounded-xl bg-lime-600 text-white text-sm font-bold hover:bg-lime-700 transition shadow-md shrink-0">
+          Перевірити
+        </button>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: VOCABULARY CHALLENGE II (COLLOCATIONS & MEANING NUANCE) -->
+    <section class="slide" data-slide="4" data-theme="theme-4" data-label="Vocab Challenge II">
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-teal-800 bg-teal-100 px-3 py-1 rounded-full mb-2">Слайд 5 · Vocabulary Challenge II</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Collocations &amp; Meaning Nuance</h2>
+          <p class="text-sm text-slate-700 mt-1">Обери слово, яке <strong>найточніше</strong> підходить за відтінком значення та сполучуваністю в кожному реченні.</p>
+        </div>
+        <div class="text-xs font-bold text-teal-900 bg-white/85 px-3.5 py-2 rounded-xl border border-teal-200 self-start">
+          Результат: <span id="cat-vocabNuance-score">0</span>/7
+        </div>
+      </div>
+
+      <div id="vocab-nuance-container" class="space-y-3.5 mb-6"></div>
+
+      <div class="flex items-center justify-between gap-4 bg-white/75 backdrop-blur-sm p-4 rounded-2xl border border-white">
+        <span id="vocab-nuance-status" class="text-xs sm:text-sm font-medium text-slate-600">Обери найкращий варіант у всіх 7 реченнях перед перевіркою.</span>
+        <button id="check-vocab-nuance-btn" onclick="checkVocabNuance()" class="px-6 py-3 rounded-xl bg-teal-600 text-white text-sm font-bold hover:bg-teal-700 transition shadow-md shrink-0">
+          Перевірити
+        </button>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: GRAMMAR CLINIC -->
+    <section class="slide" data-slide="5" data-theme="theme-5" data-label="Grammar Clinic">
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-100 px-3 py-1 rounded-full mb-2">Слайд 6 · Grammar Clinic</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Grammar Clinic</h2>
+          <p class="text-sm text-slate-700 mt-1">Перефразуй таблички за сенсом та обери безпечні правила для реальних ситуацій.</p>
+        </div>
+        <div class="text-xs font-bold text-sky-900 bg-white/85 px-3.5 py-2 rounded-xl border border-sky-200 self-start">
+          Результат: <span id="cat-grammar-score">0</span>/7
+        </div>
+      </div>
+
+      <div class="bg-white/90 rounded-3xl p-5 sm:p-6 shadow-md border border-white mb-5">
+        <h3 class="text-base font-extrabold text-slate-900 mb-3">A. Перефразуй знак за сенсом (4 бали)</h3>
+        <div id="grammar-signs-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <div class="bg-white/90 rounded-3xl p-5 sm:p-6 shadow-md border border-white mb-6">
+        <h3 class="text-base font-extrabold text-slate-900 mb-3">B. Обери правильну інструкцію для ситуації (3 бали)</h3>
+        <div id="grammar-situations-container" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </div>
+
+      <div class="flex items-center justify-between gap-4 bg-white/75 backdrop-blur-sm p-4 rounded-2xl border border-white">
+        <span id="grammar-status" class="text-xs sm:text-sm font-medium text-slate-600">Обери відповіді у всіх пунктах обох завдань.</span>
+        <button id="check-grammar-btn" onclick="checkGrammar()" class="px-6 py-3 rounded-xl bg-sky-600 text-white text-sm font-bold hover:bg-sky-700 transition shadow-md shrink-0">
+          Перевірити граматику
+        </button>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: GRAMMAR CHALLENGE II (RULE TRANSFORMATIONS) -->
+    <section class="slide" data-slide="6" data-theme="theme-6" data-label="Rule Transformations">
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-100 px-3 py-1 rounded-full mb-2">Слайд 7 · Grammar Challenge II</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Rule Transformations</h2>
+          <p class="text-sm text-slate-700 mt-1">Обери точний еквівалент правила з <strong>must / mustn’t</strong> або <strong>наказовим способом</strong>, який не змінює початкового змісту.</p>
+        </div>
+        <div class="text-xs font-bold text-indigo-900 bg-white/85 px-3.5 py-2 rounded-xl border border-indigo-200 self-start">
+          Результат: <span id="cat-grammarTransform-score">0</span>/6
+        </div>
+      </div>
+
+      <div id="grammar-transform-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6"></div>
+
+      <div class="flex items-center justify-between gap-4 bg-white/75 backdrop-blur-sm p-4 rounded-2xl border border-white">
+        <span id="grammar-transform-status" class="text-xs sm:text-sm font-medium text-slate-600">Обери відповідь для всіх 6 трансформацій перед перевіркою.</span>
+        <button id="check-grammar-transform-btn" onclick="checkGrammarTransform()" class="px-6 py-3 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 transition shadow-md shrink-0">
+          Перевірити
+        </button>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: GRAMMAR CHALLENGE - ERROR CORRECTION -->
+    <section class="slide" data-slide="7" data-theme="theme-7" data-label="Error Correction">
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-rose-700 bg-rose-100 px-3 py-1 rounded-full mb-2">Слайд 8 · Grammar Challenge I</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Знайди та виправ помилку</h2>
+          <p class="text-sm text-slate-700 mt-1">У кожному реченні натисни на <strong>неправильне слово</strong> і впиши правильний варіант (або <code class="bg-white/80 px-1.5 py-0.5 rounded font-bold">-</code>, щоб видалити зайве слово).</p>
+        </div>
+        <div class="text-xs font-bold text-rose-900 bg-white/85 px-3.5 py-2 rounded-xl border border-rose-200 self-start">
+          Результат: <span id="cat-grammarError-score">0</span>/7
+        </div>
+      </div>
+
+      <div id="error-correction-container" class="space-y-4 mb-6"></div>
+
+      <div class="flex items-center justify-between gap-4 bg-white/75 backdrop-blur-sm p-4 rounded-2xl border border-white">
+        <span id="error-status" class="text-xs sm:text-sm font-medium text-slate-600">Вибери помилкове слово та впиши виправлення у всіх 7 реченнях.</span>
+        <button id="check-error-btn" onclick="checkErrorCorrection()" class="px-6 py-3 rounded-xl bg-rose-600 text-white text-sm font-bold hover:bg-rose-700 transition shadow-md shrink-0">
+          Перевірити
+        </button>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: VIDEO & LISTENING -->
+    <section class="slide" data-slide="8" data-theme="theme-8" data-label="Video & Listening">
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-fuchsia-700 bg-fuchsia-100 px-3 py-1 rounded-full mb-2">Слайд 9 · Video &amp; Listening</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Backwards Remote Challenge</h2>
+          <p class="text-sm text-slate-700 mt-1">Подивись фрагмент <strong>Curious George learns the directions</strong> і розгадай, як працює переплутаний пульт.</p>
+        </div>
+        <div class="text-xs font-bold text-fuchsia-900 bg-white/85 px-3.5 py-2 rounded-xl border border-fuchsia-200 self-start">
+          Результат: <span id="cat-video-score">0</span>/5
+        </div>
+      </div>
+
+      <div class="bg-white/90 rounded-3xl p-4 sm:p-5 shadow-md border border-white mb-5">
+        <div class="relative w-full overflow-hidden rounded-2xl bg-slate-900" style="padding-top: 56.25%;">
+          <iframe
+            class="absolute inset-0 w-full h-full"
+            src="https://www.youtube.com/embed/IkOi4TXqWTA"
+            title="Curious George learns the directions"
+            frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        </div>
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <span>Якщо відео не завантажується у вікні попереднього перегляду:</span>
+          <a href="https://youtu.be/IkOi4TXqWTA?si=BcAPF4pO1YRAUZjp" target="_blank" rel="noopener noreferrer" class="font-bold text-fuchsia-700 hover:underline">
+            Відкрити на YouTube ↗
+          </a>
+        </div>
+      </div>
+
+      <div id="video-questions-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6"></div>
+
+      <div class="flex items-center justify-between gap-4 bg-white/75 backdrop-blur-sm p-4 rounded-2xl border border-white">
+        <span id="video-status" class="text-xs sm:text-sm font-medium text-slate-600">Дай відповідь на всі 5 запитань після перегляду відео.</span>
+        <button id="check-video-btn" onclick="checkVideo()" class="px-6 py-3 rounded-xl bg-fuchsia-600 text-white text-sm font-bold hover:bg-fuchsia-700 transition shadow-md shrink-0">
+          Перевірити
+        </button>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: READING / MICRO-CASE -->
+    <section class="slide" data-slide="9" data-theme="theme-9" data-label="Reading">
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-100 px-3 py-1 rounded-full mb-2">Слайд 10 · Reading</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Micro-Case: 10% Battery</h2>
+          <p class="text-sm text-slate-700 mt-1">Прочитай короткий кейс і дай відповідь на запитання.</p>
+        </div>
+        <div class="text-xs font-bold text-amber-900 bg-white/85 px-3.5 py-2 rounded-xl border border-amber-200 self-start">
+          Результат: <span id="cat-reading-score">0</span>/3
+        </div>
+      </div>
+
+      <div class="bg-white/90 rounded-3xl p-5 sm:p-6 shadow-md border border-white mb-5">
+        <p class="text-sm sm:text-base text-slate-800 leading-relaxed">
+          Leo is in a new city. His mobile phone has 10% battery, so he closes social apps and opens his offline map to find the museum. Near the entrance, a sign says: “No food. Leave backpacks in the lockers.” Leo messages his friend: “At the bus stop near the bank. Turn right at the traffic lights and wait for me.”
+        </p>
+      </div>
+
+      <div id="reading-questions-container" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6"></div>
+
+      <div class="flex items-center justify-between gap-4 bg-white/75 backdrop-blur-sm p-4 rounded-2xl border border-white">
+        <span id="reading-status" class="text-xs sm:text-sm font-medium text-slate-600">Обери відповідь для всіх 3 запитань.</span>
+        <button id="check-reading-btn" onclick="checkReading()" class="px-6 py-3 rounded-xl bg-amber-600 text-white text-sm font-bold hover:bg-amber-700 transition shadow-md shrink-0">
+          Перевірити
+        </button>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: CITY PRACTICE PORTAL -->
+    <section class="slide" data-slide="10" data-theme="theme-10" data-label="Practice">
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-teal-800 bg-teal-100 px-3 py-1 rounded-full mb-2">Слайд 11 · Practice</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Interactive City Practice</h2>
+          <p class="text-sm text-slate-700 mt-1">Закріпи маршрути та інструкції в інтерактивній грі прямо всередині цього уроку.</p>
+        </div>
+        <button id="practice-launch-btn" onclick="launchCityPractice()" class="group relative px-6 py-3.5 rounded-2xl bg-gradient-to-r from-sky-600 via-cyan-600 to-teal-600 text-white text-sm font-extrabold shadow-lg hover:shadow-xl hover:scale-[1.02] transition flex items-center gap-2.5 shrink-0 overflow-hidden">
+          <span class="text-base">☁️</span>
+          <span>Head to the City for Practice</span>
+        </button>
+      </div>
+
+      <!-- Pre-launch cloud card -->
+      <div id="practice-intro-card" class="bg-white/90 backdrop-blur-md rounded-3xl p-7 sm:p-10 shadow-xl border border-white text-center mb-6 relative overflow-hidden">
+        <div class="w-40 h-14 bg-sky-100/90 rounded-full mx-auto mb-5 flex items-center justify-center text-2xl shadow-inner cloud-float">
+          ☁️🏙️☁️
+        </div>
+        <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-2">Готовий перевірити напрямки на практиці?</h3>
+        <p class="text-sm text-slate-600 max-w-xl mx-auto mb-6 leading-relaxed">
+          Натисни кнопку <strong>«Head to the City for Practice»</strong> — хмарний перехід відкриє гру <em>Giving Directions</em> безпосередньо в цьому вікні, без переходу на іншу вкладку.
+        </p>
+        <button onclick="launchCityPractice()" class="px-7 py-3.5 rounded-2xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800 transition shadow-md">
+          ☁️ Head to the City for Practice
+        </button>
+      </div>
+
+      <!-- Embedded game container (same page, no new tab, fullscreen after launch) -->
+      <div id="practice-embed-wrap" class="hidden bg-white/95 rounded-3xl p-4 sm:p-5 shadow-xl border border-white mb-6">
+        <div class="practice-topbar flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span class="text-xs font-extrabold uppercase tracking-wider">Giving Directions Game · Fullscreen</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="reloadCityPractice()" class="px-3 py-1.5 rounded-xl bg-slate-700/80 hover:bg-slate-600 text-white text-xs font-bold transition">
+              Перезавантажити
+            </button>
+            <a href="https://kyyttvb.github.io/giving-directions-game/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 text-xs font-bold transition">
+              Резервне вікно ↗
+            </a>
+            <button onclick="exitCityPracticeFullscreen()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">
+              Згорнути
+            </button>
+            <button onclick="finishCityPracticeToSummary()" class="px-3.5 py-1.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-extrabold transition">
+              До підсумку →
+            </button>
+          </div>
+        </div>
+        <div class="practice-frame-box relative w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-900" style="height: 68vh; min-height: 460px;">
+          <iframe
+            id="practice-iframe"
+            src=""
+            title="Giving Directions Game"
+            class="w-full h-full border-0"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        </div>
+        <p class="practice-fallback-note text-[11px] text-slate-500 mt-2.5">
+          Якщо сайт забороняє вбудовування (X-Frame-Options) у твоєму браузері, скористайся кнопкою «Резервне вікно ↗» вище.
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white/75 backdrop-blur-sm p-4 rounded-2xl border border-white">
+        <span id="practice-status" class="text-xs sm:text-sm font-medium text-slate-600">Після практики можна перейти до фінального підсумку уроку.</span>
+        <button onclick="goToSlide(11)" class="px-6 py-3 rounded-xl bg-teal-600 text-white text-sm font-bold hover:bg-teal-700 transition shadow-md shrink-0">
+          Перейти до підсумку →
+        </button>
+      </div>
+    </section>
+
+    <!-- SLIDE 12: FINAL SUMMARY -->
+    <section class="slide" data-slide="11" data-theme="theme-11" data-label="Підсумок">
+      <div class="bg-white/90 backdrop-blur-md rounded-3xl p-6 sm:p-10 shadow-xl border border-white">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 mb-6">
+          <div>
+            <span class="inline-block text-xs font-bold uppercase tracking-wider text-violet-700 bg-violet-100 px-3 py-1 rounded-full mb-2">Слайд 12 · Final Summary</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Підсумок уроку</h2>
+            <p class="text-sm text-slate-500 mt-1">Точний розбір балів та рекомендації, що варто повторити.</p>
+          </div>
+          <div class="text-center bg-gradient-to-br from-slate-900 to-indigo-900 text-white rounded-2xl px-7 py-4 shadow-md shrink-0">
+            <div class="text-[11px] uppercase tracking-wider text-indigo-200 font-semibold">Загальний результат</div>
+            <div id="summary-percent" class="text-4xl font-extrabold mt-0.5">0%</div>
+            <div id="summary-fraction" class="text-xs text-indigo-200 mt-0.5">0 / 56 балів</div>
+          </div>
+        </div>
+
+        <!-- Category Bars -->
+        <div id="summary-bars" class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 mb-7"></div>
+
+        <!-- Recommendations -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 mb-7">
+          <h3 class="text-base font-extrabold text-slate-900 mb-2">Що варто повторити?</h3>
+          <ul id="summary-recommendations" class="space-y-2 text-sm text-slate-700"></ul>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200">
+          <p class="text-xs text-slate-500">Результати заблоковані (повторне проходження недоступне в цій сесії).</p>
+          <button onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition">
+            Роздрукувати / Зберегти PDF
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER NAVIGATION -->
+  <footer class="sticky bottom-0 z-20 bg-white/80 backdrop-blur-md border-t border-slate-200/70">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+      <button id="prev-btn" onclick="changeSlide(-1)" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 text-sm font-bold hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition">
+        ← Назад
+      </button>
+      <div id="footer-counter" class="text-xs font-bold text-slate-600">1 / 12</div>
+      <button id="next-btn" onclick="changeSlide(1)" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition">
+        Далі →
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    // ---------- STATE ----------
+    const TOTAL_SLIDES = 12;
+    let currentSlide = 0;
+
+    const lockedSections = {
+      warmup: false,
+      vocab: false,
+      vocabChallenge: false,
+      vocabNuance: false,
+      grammar: false,
+      grammarTransform: false,
+      grammarError: false,
+      video: false,
+      reading: false
+    };
+
+    const userSelections = {
+      warmup: {},
+      vocabOdd: {},
+      vocabSort: {},
+      vocabCloze: {},
+      vocabNuance: {},
+      grammarSign: {},
+      grammarSit: {},
+      grammarTransform: {},
+      errorWordIdx: {},
+      errorFixText: {},
+      video: {},
+      reading: {}
+    };
+
+    const scores = {
+      warmup: { earned: 0, total: 3, label: 'Warm-up (Places & Rules)', advice: 'Повтори лексику місць у місті (library, airport, pharmacy) та типові правила поведінки в них.' },
+      vocab: { earned: 0, total: 11, label: 'Vocabulary Lab (Odd-One-Out & Sort)', advice: 'Повтори значення дієслів (to message, to chat, to explore, organise) та які дії можливі в додатках, на вулиці або всюди.' },
+      vocabChallenge: { earned: 0, total: 7, label: 'Vocabulary Challenge I (Context Cloze)', advice: 'Повтори слова про місто (high street, pharmacy, library, museum, bus stop, airport, gas station) та цифрові дії (organise, explore, message, share, hang out, create, learn).' },
+      vocabNuance: { earned: 0, total: 7, label: 'Vocabulary Challenge II (Collocations & Nuance)', advice: 'Зверни увагу на тонкі відмінності: organise vs share, explore vs message, pharmacy vs hospital, high street vs playground, library vs museum.' },
+      grammar: { earned: 0, total: 7, label: 'Grammar Clinic (Signs & Situations)', advice: 'Потренуйся розуміти сенс табличок (No photos, Wait here, Don’t feed the birds) та підбирати безпечні інструкції в реальних ситуаціях.' },
+      grammarTransform: { earned: 0, total: 6, label: 'Grammar Challenge II (Rule Transformations)', advice: 'Потренуйся переформульовувати правила між must / mustn’t та позитивним/негативним наказовим способом без зміни змісту.' },
+      grammarError: { earned: 0, total: 7, label: 'Grammar Challenge I (Error Correction)', advice: 'Повтори типові граматичні форми: після must/mustn’t та don’t вживається голий інфінітив без to і закінчень (mustn’t park, don’t run, please close), а також прийменники напрямку (turn left).' },
+      video: { earned: 0, total: 5, label: 'Video & Listening (Directions)', advice: 'Переглянь відео ще раз і зверни увагу на протилежні команди: ON/OFF, FAST/SLOW, UP/DOWN, LEFT/RIGHT та роботу автопілота.' },
+      reading: { earned: 0, total: 3, label: 'Reading (Micro-Case)', advice: 'Потренуйся знаходити причину дії, зміст оголошень (must / mustn’t) та орієнтири маршруту в коротких текстах.' }
+    };
+
+    // ---------- DATA ----------
+    const warmupData = [
+      {
+        id: 'w1',
+        clues: ['You open a map app here.', 'You mustn’t run inside.', 'You must speak quietly.'],
+        options: ['Library', 'Playground', 'Gas station'],
+        answer: 'Library'
+      },
+      {
+        id: 'w2',
+        clues: ['You check your watch often.', 'You must wait in line.', 'You can’t board without a ticket.'],
+        options: ['Pharmacy', 'Airport', 'Park'],
+        answer: 'Airport'
+      },
+      {
+        id: 'w3',
+        clues: ['You message a friend about medicine.', 'You read labels carefully.', 'You mustn’t touch the shelves.'],
+        options: ['Bank', 'Church', 'Pharmacy'],
+        answer: 'Pharmacy'
+      }
+    ];
+
+    const vocabOddData = [
+      {
+        id: 'o1',
+        hint: 'Обери місце, яке НЕ є типовим місцем для роботи:',
+        options: ['hospital', 'office', 'police station', 'playground'],
+        answer: 'playground'
+      },
+      {
+        id: 'o2',
+        hint: 'Обери дієслово, яке НЕ означає комунікацію з людьми:',
+        options: ['to message', 'to chat', 'to share', 'to organise'],
+        answer: 'to organise'
+      },
+      {
+        id: 'o3',
+        hint: 'Обери заклад, де НЕ обслуговують транспорт або мандрівників:',
+        options: ['airport', 'gas station', 'bus stop', 'library'],
+        answer: 'library'
+      }
+    ];
+
+    const vocabSortData = [
+      { id: 's1', phrase: 'block unwanted messages', answer: 'APP' },
+      { id: 's2', phrase: 'cross at the traffic lights', answer: 'STREET' },
+      { id: 's3', phrase: 'share a playlist', answer: 'APP' },
+      { id: 's4', phrase: 'guide someone to a museum', answer: 'BOTH' },
+      { id: 's5', phrase: 'check opening hours', answer: 'BOTH' },
+      { id: 's6', phrase: 'park a bicycle near a rack', answer: 'STREET' },
+      { id: 's7', phrase: 'hang out with friends', answer: 'BOTH' },
+      { id: 's8', phrase: 'create a study schedule', answer: 'APP' }
+    ];
+
+    const vocabClozeData = [
+      {
+        id: 'vc1',
+        before: 'When I visit a new city, I use a travel app to',
+        after: 'hidden streets and cool cafés.',
+        options: ['explore', 'message', 'organise', 'cross'],
+        answer: 'explore'
+      },
+      {
+        id: 'vc2',
+        before: 'Remember to buy headache pills at the',
+        after: 'before it closes at eight.',
+        options: ['playground', 'pharmacy', 'bus stop', 'fire station'],
+        answer: 'pharmacy'
+      },
+      {
+        id: 'vc3',
+        before: 'He uses a digital planner to',
+        after: 'his school projects and reminders every week.',
+        options: ['organise', 'hang out', 'explore', 'turn right'],
+        answer: 'organise'
+      },
+      {
+        id: 'vc4',
+        before: 'We met on the',
+        after: 'because it has the biggest shops and restaurants in town.',
+        options: ['high street', 'hospital', 'library', 'church'],
+        answer: 'high street'
+      },
+      {
+        id: 'vc5',
+        before: 'Don’t forget to',
+        after: 'me as soon as you arrive at the airport gate.',
+        options: ['create', 'message', 'learn', 'organise'],
+        answer: 'message'
+      },
+      {
+        id: 'vc6',
+        before: 'On Saturdays, I usually',
+        after: 'with my cousins at the park near our house.',
+        options: ['share', 'hang out', 'block', 'organise'],
+        answer: 'hang out'
+      },
+      {
+        id: 'vc7',
+        before: 'She wants to',
+        after: 'a short video about the city museum and share it with her class.',
+        options: ['create', 'hang out', 'organise', 'gas station'],
+        answer: 'create'
+      }
+    ];
+
+    const vocabNuanceData = [
+      {
+        id: 'vn1',
+        before: 'If you want everyone in your class to see the map link, click the button to',
+        after: 'it in the group chat.',
+        options: ['organise', 'share', 'explore', 'learn'],
+        answer: 'share',
+        note: 'share — поділитися з іншими; organise — впорядкувати для себе.'
+      },
+      {
+        id: 'vn2',
+        before: 'My phone screen is cracked, but I still need to',
+        after: 'my mum that the bus is ten minutes late.',
+        options: ['explore', 'message', 'create', 'organise'],
+        answer: 'message',
+        note: 'message — написати конкретне повідомлення людині.'
+      },
+      {
+        id: 'vn3',
+        before: 'When someone breaks their leg in a serious accident, an ambulance takes them to the',
+        after: 'immediately.',
+        options: ['pharmacy', 'hospital', 'library', 'museum'],
+        answer: 'hospital',
+        note: 'hospital — лікарня для серйозних травм; pharmacy — лише аптека.'
+      },
+      {
+        id: 'vn4',
+        before: 'On sunny afternoons, parents watch their young children climb and play at the',
+        after: 'near the park.',
+        options: ['high street', 'playground', 'gas station', 'bank'],
+        answer: 'playground',
+        note: 'playground — дитячий майданчик; high street — головна торгова вулиця.'
+      },
+      {
+        id: 'vn5',
+        before: 'If you want to borrow a novel for two weeks and read it at home, go to the',
+        after: 'today.',
+        options: ['museum', 'library', 'pharmacy', 'airport'],
+        answer: 'library',
+        note: 'library — бібліотека (книги додому); museum — музей (експонати).'
+      },
+      {
+        id: 'vn6',
+        before: 'You can use a calendar app to',
+        after: 'your homework deadlines and weekend trips neatly.',
+        options: ['share', 'organise', 'hang out', 'message'],
+        answer: 'organise',
+        note: 'organise — структурувати та планувати справи.'
+      },
+      {
+        id: 'vn7',
+        before: 'Tourists love walking down the',
+        after: 'to browse boutiques, bakeries, and souvenir shops.',
+        options: ['playground', 'high street', 'fire station', 'hospital'],
+        answer: 'high street',
+        note: 'high street — головна вулиця з магазинами та кафе.'
+      }
+    ];
+
+    const grammarSignData = [
+      {
+        id: 'gs1',
+        sign: 'NO PHOTOS',
+        options: [
+          'Keep your camera inside your bag.',
+          'Flash photography is free inside.',
+          'Ask a guard for a selfie.'
+        ],
+        answer: 'Keep your camera inside your bag.'
+      },
+      {
+        id: 'gs2',
+        sign: 'WAIT HERE',
+        options: [
+          'Stay in this spot until it is your turn.',
+          'Leave the queue and come back tomorrow.',
+          'Run straight to the ticket desk.'
+        ],
+        answer: 'Stay in this spot until it is your turn.'
+      },
+      {
+        id: 'gs3',
+        sign: 'DON’T FEED THE BIRDS',
+        options: [
+          'Keep your snacks for yourself.',
+          'Throw small pieces of bread into the pond.',
+          'Buy bird food at the souvenir shop.'
+        ],
+        answer: 'Keep your snacks for yourself.'
+      },
+      {
+        id: 'gs4',
+        sign: 'TICKET OFFICE →',
+        options: [
+          'Go right to pay for your entry.',
+          'Exit the building immediately.',
+          'Wait outside the museum gate.'
+        ],
+        answer: 'Go right to pay for your entry.'
+      }
+    ];
+
+    const grammarSituationData = [
+      {
+        id: 'sit1',
+        situation: 'In the park',
+        options: [
+          'Leave your laptop on a bench.',
+          'Keep your valuables with you.',
+          'Forget your backpack near the trees.'
+        ],
+        answer: 'Keep your valuables with you.'
+      },
+      {
+        id: 'sit2',
+        situation: 'Crossing the high street',
+        options: [
+          'Look both ways before you step off the pavement.',
+          'Close your eyes and run quickly.',
+          'Check your messages while walking.'
+        ],
+        answer: 'Look both ways before you step off the pavement.'
+      },
+      {
+        id: 'sit3',
+        situation: 'In a public chat',
+        options: [
+          'Post your home address for everyone.',
+          'Protect your personal information.',
+          'Share your bank card password.'
+        ],
+        answer: 'Protect your personal information.'
+      }
+    ];
+
+    const grammarTransformData = [
+      {
+        id: 'gt1',
+        source: "Don't feed the ducks in the park.",
+        options: [
+          "You mustn't feed the ducks in the park.",
+          "You must feed the ducks in the park.",
+          "Feed the ducks every morning."
+        ],
+        answer: "You mustn't feed the ducks in the park."
+      },
+      {
+        id: 'gt2',
+        source: "You must show your ticket at the entrance.",
+        options: [
+          "Don't show your ticket at the entrance.",
+          "Show your ticket at the entrance.",
+          "You mustn't bring a ticket to the entrance."
+        ],
+        answer: "Show your ticket at the entrance."
+      },
+      {
+        id: 'gt3',
+        source: "No running near the swimming pool.",
+        options: [
+          "Run carefully near the swimming pool.",
+          "You must run near the swimming pool.",
+          "You mustn't run near the swimming pool."
+        ],
+        answer: "You mustn't run near the swimming pool."
+      },
+      {
+        id: 'gt4',
+        source: "Switch off your mobile phone inside the theatre.",
+        options: [
+          "You must switch off your mobile phone inside the theatre.",
+          "You mustn't switch off your mobile phone inside the theatre.",
+          "Don't switch off your mobile phone inside the theatre."
+        ],
+        answer: "You must switch off your mobile phone inside the theatre."
+      },
+      {
+        id: 'gt5',
+        source: "You mustn't take photos of the paintings.",
+        options: [
+          "Take photos of the paintings without flash.",
+          "Don't take photos of the paintings.",
+          "You must take photos of the paintings."
+        ],
+        answer: "Don't take photos of the paintings."
+      },
+      {
+        id: 'gt6',
+        source: "It is essential to look both ways before crossing.",
+        options: [
+          "You mustn't look both ways before crossing.",
+          "Don't look both ways before crossing.",
+          "You must look both ways before crossing."
+        ],
+        answer: "You must look both ways before crossing."
+      }
+    ];
+
+    const errorCorrectionData = [
+      {
+        id: 'ec1',
+        words: ['You', "mustn't", 'to', 'park', 'your', 'car', 'here.'],
+        wrongIdx: 2,
+        accept: ['-', '', 'delete', 'remove'],
+        displayCorrect: '(прибрати "to")',
+        explanation: 'Після must / mustn’t ніколи не ставимо "to".'
+      },
+      {
+        id: 'ec2',
+        words: ["Don't", 'running', 'across', 'the', 'busy', 'street!'],
+        wrongIdx: 1,
+        accept: ['run'],
+        displayCorrect: 'run',
+        explanation: 'У заперечному наказі після Don’t вживається базова форма дієслова (run).'
+      },
+      {
+        id: 'ec3',
+        words: ['Turn', 'to', 'left', 'at', 'the', 'traffic', 'lights.'],
+        wrongIdx: 1,
+        accept: ['-', '', 'delete', 'remove'],
+        displayCorrect: '(прибрати "to")',
+        explanation: 'Правильний вираз: turn left / turn right (без прийменника "to").'
+      },
+      {
+        id: 'ec4',
+        words: ['Sarah', 'must', 'cleans', 'her', 'room', 'every', 'day.'],
+        wrongIdx: 2,
+        accept: ['clean'],
+        displayCorrect: 'clean',
+        explanation: 'Після модального дієслова must закінчення -s не додається.'
+      },
+      {
+        id: 'ec5',
+        words: ['Please', 'closes', 'the', 'window,', 'it', 'is', 'cold.'],
+        wrongIdx: 1,
+        accept: ['close'],
+        displayCorrect: 'close',
+        explanation: 'Наказовий спосіб завжди утворюється від початкової форми дієслова.'
+      },
+      {
+        id: 'ec6',
+        words: ['We', 'must', 'look', 'both', 'ways', 'before', 'cross.'],
+        wrongIdx: 6,
+        accept: ['crossing'],
+        displayCorrect: 'crossing',
+        explanation: 'Після прийменника before вживається герундій (verb + -ing): before crossing.'
+      },
+      {
+        id: 'ec7',
+        words: ['Do', 'not', 'feeding', 'the', 'birds', 'in', 'the', 'park.'],
+        wrongIdx: 2,
+        accept: ['feed'],
+        displayCorrect: 'feed',
+        explanation: 'Після Do not / Don’t потрібна базова форма дієслова (feed).'
+      }
+    ];
+
+    const videoData = [
+      {
+        id: 'v1',
+        q: 'Why didn’t the plane fly correctly at first?',
+        options: ['The wires were crossed, so every command worked backwards.', 'The battery was dead.', 'The plane had no wings.'],
+        answer: 'The wires were crossed, so every command worked backwards.'
+      },
+      {
+        id: 'v2',
+        q: 'To make the plane go LEFT, which way did George push the joystick?',
+        options: ['Left', 'Right', 'Down'],
+        answer: 'Right'
+      },
+      {
+        id: 'v3',
+        q: 'To make the plane go UP, what did George have to do?',
+        options: ['Push the joystick down', 'Push the joystick up', 'Press stop'],
+        answer: 'Push the joystick down'
+      },
+      {
+        id: 'v4',
+        q: 'To make the plane fly FAST, where did George slide the throttle?',
+        options: ['To FAST', 'To SLOW', 'To OFF'],
+        answer: 'To SLOW'
+      },
+      {
+        id: 'v5',
+        q: 'How did George finally activate the autopilot?',
+        options: ['He switched it ON.', 'He turned it OFF.', 'He pressed the red horn button.'],
+        answer: 'He turned it OFF.'
+      }
+    ];
+
+    const readingData = [
+      {
+        id: 'r1',
+        q: 'Why does Leo close his social media apps?',
+        options: ['He has only 10% battery left.', 'He is bored of them.', 'The museum forbids phones.'],
+        answer: 'He has only 10% battery left.'
+      },
+      {
+        id: 'r2',
+        q: 'What does the museum sign mean?',
+        options: [
+          'You mustn’t bring food, and you must leave backpacks in lockers.',
+          'You must eat inside the lockers.',
+          'You mustn’t leave your backpack.'
+        ],
+        answer: 'You mustn’t bring food, and you must leave backpacks in lockers.'
+      },
+      {
+        id: 'r3',
+        q: 'Where should Leo’s friend go from the bank?',
+        options: ['Turn right at the traffic lights.', 'Turn left at the pharmacy.', 'Go straight to the airport.'],
+        answer: 'Turn right at the traffic lights.'
+      }
+    ];
+
+    // ---------- RENDERING HELPERS ----------
+    function bindSelectButtons(container, stateMap, itemId, sectionKey) {
+      const buttons = container.querySelectorAll('button[data-val]');
+      buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (lockedSections[sectionKey]) return;
+          buttons.forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          stateMap[itemId] = btn.dataset.val;
+        });
+      });
+    }
+
+    function evaluateGroup(container, chosen, correct, feedbackEl) {
+      const buttons = container.querySelectorAll('button[data-val]');
+      buttons.forEach(btn => {
+        btn.disabled = true;
+        btn.classList.remove('selected');
+        if (btn.dataset.val === correct) btn.classList.add('correct');
+        if (btn.dataset.val === chosen && chosen !== correct) btn.classList.add('wrong');
+      });
+      if (chosen === correct) {
+        if (feedbackEl) feedbackEl.innerHTML = '<span class="text-emerald-700 font-semibold">✓ Правильно!</span>';
+        return 1;
+      } else {
+        if (feedbackEl) feedbackEl.innerHTML = `<span class="text-rose-600 font-semibold">✕ Невірно.</span> Правильно: <strong>${correct}</strong>`;
+        return 0;
+      }
+    }
+
+    // ---------- RENDER SLIDES ----------
+    function renderWarmup() {
+      const wrap = document.getElementById('warmup-container');
+      warmupData.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white/90 rounded-3xl p-5 shadow-md border border-white flex flex-col justify-between';
+        card.innerHTML = `
+          <div>
+            <span class="text-[11px] font-bold uppercase text-orange-600">Загадка ${idx + 1}</span>
+            <ul class="mt-2.5 space-y-1.5 text-sm text-slate-800 font-medium mb-4">
+              ${item.clues.map(c => `<li class="flex gap-2"><span class="text-orange-500 font-bold">•</span><span>${c}</span></li>`).join('')}
+            </ul>
+          </div>
+          <div>
+            <div class="space-y-2" id="grp-${item.id}">
+              ${item.options.map(o => `<button data-val="${o}" class="w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-800 hover:bg-orange-50 transition">${o}</button>`).join('')}
+            </div>
+            <div id="fb-${item.id}" class="text-xs mt-2.5 min-h-[18px]"></div>
+          </div>
+        `;
+        wrap.appendChild(card);
+        bindSelectButtons(card.querySelector(`#grp-${item.id}`), userSelections.warmup, item.id, 'warmup');
+      });
+    }
+
+    function renderVocab() {
+      const oddWrap = document.getElementById('vocab-odd-container');
+      vocabOddData.forEach((item, i) => {
+        const row = document.createElement('div');
+        row.className = 'p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80';
+        row.innerHTML = `
+          <div class="text-xs font-bold text-slate-600 mb-2">${i + 1}. ${item.hint}</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="grp-${item.id}">
+            ${item.options.map(o => `<button data-val="${o}" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-800 hover:bg-emerald-50 transition">${o}</button>`).join('')}
+          </div>
+          <div id="fb-${item.id}" class="text-xs mt-2 min-h-[16px]"></div>
+        `;
+        oddWrap.appendChild(row);
+        bindSelectButtons(row.querySelector(`#grp-${item.id}`), userSelections.vocabOdd, item.id, 'vocab');
+      });
+
+      const sortWrap = document.getElementById('vocab-sort-container');
+      vocabSortData.forEach(item => {
+        const box = document.createElement('div');
+        box.className = 'p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col justify-between gap-2.5';
+        box.innerHTML = `
+          <div class="text-sm font-bold text-slate-800">${item.phrase}</div>
+          <div class="flex gap-1.5" id="grp-${item.id}">
+            ${['APP', 'STREET', 'BOTH'].map(lbl => `<button data-val="${lbl}" class="flex-1 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-emerald-50 transition">${lbl}</button>`).join('')}
+          </div>
+          <div id="fb-${item.id}" class="text-[11px] min-h-[14px]"></div>
+        `;
+        sortWrap.appendChild(box);
+        bindSelectButtons(box.querySelector(`#grp-${item.id}`), userSelections.vocabSort, item.id, 'vocab');
+      });
+    }
+
+    function renderVocabCloze() {
+      const wrap = document.getElementById('vocab-cloze-container');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      vocabClozeData.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white/90 rounded-2xl p-4 sm:p-5 shadow-sm border border-white';
+        const optionsHtml = `<option value="">— обери слово —</option>` +
+          item.options.map(o => `<option value="${o}">${o}</option>`).join('');
+        card.innerHTML = `
+          <div class="text-sm sm:text-base font-medium text-slate-800 leading-relaxed flex flex-wrap items-center gap-1.5">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-lime-100 text-lime-800 text-xs font-extrabold mr-1">${idx + 1}</span>
+            <span>${item.before}</span>
+            <select id="sel-${item.id}" class="px-3 py-1.5 rounded-xl border-2 border-lime-300 bg-lime-50/70 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-lime-500 transition">
+              ${optionsHtml}
+            </select>
+            <span>${item.after}</span>
+          </div>
+          <div id="fb-${item.id}" class="text-xs mt-2 min-h-[16px]"></div>
+        `;
+        wrap.appendChild(card);
+        const sel = card.querySelector(`#sel-${item.id}`);
+        sel.addEventListener('change', () => {
+          if (lockedSections.vocabChallenge) return;
+          userSelections.vocabCloze[item.id] = sel.value;
+        });
+      });
+    }
+
+    function renderVocabNuance() {
+      const wrap = document.getElementById('vocab-nuance-container');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      vocabNuanceData.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white/90 rounded-2xl p-4 sm:p-5 shadow-sm border border-white';
+        const optionsHtml = `<option value="">— обери слово —</option>` +
+          item.options.map(o => `<option value="${o}">${o}</option>`).join('');
+        card.innerHTML = `
+          <div class="text-sm sm:text-base font-medium text-slate-800 leading-relaxed flex flex-wrap items-center gap-1.5">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-teal-100 text-teal-800 text-xs font-extrabold mr-1">${idx + 1}</span>
+            <span>${item.before}</span>
+            <select id="sel-${item.id}" class="px-3 py-1.5 rounded-xl border-2 border-teal-300 bg-teal-50/70 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500 transition">
+              ${optionsHtml}
+            </select>
+            <span>${item.after}</span>
+          </div>
+          <div id="fb-${item.id}" class="text-xs mt-2 min-h-[16px]"></div>
+        `;
+        wrap.appendChild(card);
+        const sel = card.querySelector(`#sel-${item.id}`);
+        sel.addEventListener('change', () => {
+          if (lockedSections.vocabNuance) return;
+          userSelections.vocabNuance[item.id] = sel.value;
+        });
+      });
+    }
+
+    function renderGrammar() {
+      const signsWrap = document.getElementById('grammar-signs-container');
+      grammarSignData.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-2xl bg-slate-50 border border-slate-200/80';
+        card.innerHTML = `
+          <div class="inline-block px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold tracking-wide mb-3">${item.sign}</div>
+          <div class="space-y-1.5" id="grp-${item.id}">
+            ${item.options.map(o => `<button data-val="${o}" class="w-full text-left px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-800 hover:bg-sky-50 transition">${o}</button>`).join('')}
+          </div>
+          <div id="fb-${item.id}" class="text-xs mt-2 min-h-[16px]"></div>
+        `;
+        signsWrap.appendChild(card);
+        bindSelectButtons(card.querySelector(`#grp-${item.id}`), userSelections.grammarSign, item.id, 'grammar');
+      });
+
+      const sitWrap = document.getElementById('grammar-situations-container');
+      grammarSituationData.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col justify-between';
+        card.innerHTML = `
+          <div class="text-sm font-extrabold text-sky-900 mb-2.5">${item.situation}</div>
+          <div class="space-y-1.5" id="grp-${item.id}">
+            ${item.options.map(o => `<button data-val="${o}" class="w-full text-left px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 hover:bg-sky-50 transition">${o}</button>`).join('')}
+          </div>
+          <div id="fb-${item.id}" class="text-xs mt-2 min-h-[16px]"></div>
+        `;
+        sitWrap.appendChild(card);
+        bindSelectButtons(card.querySelector(`#grp-${item.id}`), userSelections.grammarSit, item.id, 'grammar');
+      });
+    }
+
+    function renderGrammarTransform() {
+      const wrap = document.getElementById('grammar-transform-container');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      grammarTransformData.forEach((item, i) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white/90 rounded-3xl p-5 shadow-md border border-white flex flex-col justify-between gap-3';
+        card.innerHTML = `
+          <div>
+            <span class="text-[11px] font-bold uppercase text-indigo-700">Правило ${i + 1}</span>
+            <div class="mt-1 px-3.5 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-sm font-bold text-slate-900">“${item.source}”</div>
+          </div>
+          <div class="space-y-1.5" id="grp-${item.id}">
+            ${item.options.map(o => `<button data-val="${o}" class="w-full text-left px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-medium text-slate-800 hover:bg-indigo-50 transition">${o}</button>`).join('')}
+          </div>
+          <div id="fb-${item.id}" class="text-xs min-h-[16px]"></div>
+        `;
+        wrap.appendChild(card);
+        bindSelectButtons(card.querySelector(`#grp-${item.id}`), userSelections.grammarTransform, item.id, 'grammarTransform');
+      });
+    }
+
+    function renderErrorCorrection() {
+      const wrap = document.getElementById('error-correction-container');
+      errorCorrectionData.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white/90 rounded-2xl p-4 sm:p-5 shadow-sm border border-white';
+        const wordBtns = item.words.map((w, wi) =>
+          `<button type="button" data-word-idx="${wi}" class="err-word px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-sm sm:text-base font-semibold text-slate-800 hover:bg-rose-50 hover:border-rose-300 transition">${w}</button>`
+        ).join(' ');
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center gap-1.5 mb-3">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-rose-100 text-rose-800 text-xs font-extrabold mr-1">${idx + 1}</span>
+            ${wordBtns}
+          </div>
+          <div id="fix-row-${item.id}" class="hidden items-center flex-wrap gap-2 mt-2 pt-2 border-t border-slate-100">
+            <span class="text-xs font-semibold text-slate-600">Замінити <strong id="chosen-word-${item.id}" class="text-rose-700"></strong> на:</span>
+            <input type="text" id="fix-input-${item.id}" placeholder="впиши слово або -" class="px-3 py-1.5 rounded-xl border border-rose-300 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-400 w-44" />
+          </div>
+          <div id="fb-${item.id}" class="text-xs mt-2 min-h-[16px]"></div>
+        `;
+        wrap.appendChild(card);
+
+        const buttons = card.querySelectorAll('.err-word');
+        const fixRow = card.querySelector(`#fix-row-${item.id}`);
+        const chosenSpan = card.querySelector(`#chosen-word-${item.id}`);
+        const fixInput = card.querySelector(`#fix-input-${item.id}`);
+
+        buttons.forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (lockedSections.grammarError) return;
+            buttons.forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            const wIdx = Number(btn.dataset.wordIdx);
+            userSelections.errorWordIdx[item.id] = wIdx;
+            chosenSpan.textContent = `«${item.words[wIdx]}»`;
+            fixRow.classList.remove('hidden');
+            fixRow.classList.add('flex');
+            fixInput.focus();
+          });
+        });
+
+        fixInput.addEventListener('input', () => {
+          if (lockedSections.grammarError) return;
+          userSelections.errorFixText[item.id] = fixInput.value.trim();
+        });
+      });
+    }
+
+    function renderVideo() {
+      const wrap = document.getElementById('video-questions-container');
+      videoData.forEach((item, i) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white/90 rounded-3xl p-5 shadow-md border border-white flex flex-col justify-between';
+        card.innerHTML = `
+          <div class="text-sm font-bold text-slate-900 mb-3"><span class="text-fuchsia-600 mr-1">${i + 1}.</span>${item.q}</div>
+          <div class="space-y-1.5" id="grp-${item.id}">
+            ${item.options.map(o => `<button data-val="${o}" class="w-full text-left px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-medium text-slate-800 hover:bg-fuchsia-50 transition">${o}</button>`).join('')}
+          </div>
+          <div id="fb-${item.id}" class="text-xs mt-2 min-h-[16px]"></div>
+        `;
+        wrap.appendChild(card);
+        bindSelectButtons(card.querySelector(`#grp-${item.id}`), userSelections.video, item.id, 'video');
+      });
+    }
+
+    function renderReading() {
+      const wrap = document.getElementById('reading-questions-container');
+      readingData.forEach((item, i) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white/90 rounded-3xl p-5 shadow-md border border-white flex flex-col justify-between';
+        card.innerHTML = `
+          <div class="text-sm font-bold text-slate-900 mb-3"><span class="text-amber-600 mr-1">${i + 1}.</span>${item.q}</div>
+          <div class="space-y-1.5" id="grp-${item.id}">
+            ${item.options.map(o => `<button data-val="${o}" class="w-full text-left px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-medium text-slate-800 hover:bg-amber-50 transition">${o}</button>`).join('')}
+          </div>
+          <div id="fb-${item.id}" class="text-xs mt-2 min-h-[16px]"></div>
+        `;
+        wrap.appendChild(card);
+        bindSelectButtons(card.querySelector(`#grp-${item.id}`), userSelections.reading, item.id, 'reading');
+      });
+    }
+
+    // ---------- CHECK FUNCTIONS (STRICT LOCK) ----------
+    function updateLiveScore() {
+      const totalEarned = Object.values(scores).reduce((s, x) => s + x.earned, 0);
+      document.getElementById('live-score').textContent = totalEarned;
+      Object.keys(scores).forEach(k => {
+        const el = document.getElementById(`cat-${k}-score`);
+        if (el) el.textContent = scores[k].earned;
+      });
+    }
+
+    function checkWarmup() {
+      if (lockedSections.warmup) return;
+      const missing = warmupData.filter(i => !userSelections.warmup[i.id]);
+      const status = document.getElementById('warmup-status');
+      if (missing.length > 0) {
+        status.innerHTML = '<span class="text-amber-700 font-bold">Обери варіанти у всіх 3 загадках перед перевіркою.</span>';
+        return;
+      }
+      lockedSections.warmup = true;
+      let earned = 0;
+      warmupData.forEach(item => {
+        earned += evaluateGroup(document.getElementById(`grp-${item.id}`), userSelections.warmup[item.id], item.answer, document.getElementById(`fb-${item.id}`));
+      });
+      scores.warmup.earned = earned;
+      updateLiveScore();
+      const btn = document.getElementById('check-warmup-btn');
+      btn.disabled = true;
+      btn.textContent = 'Перевірено ✓';
+      btn.classList.add('opacity-60');
+      status.innerHTML = `<span class="text-slate-900 font-bold">Результат зафіксовано: ${earned}/3.</span>`;
+    }
+
+    function checkVocab() {
+      if (lockedSections.vocab) return;
+      const missOdd = vocabOddData.filter(i => !userSelections.vocabOdd[i.id]);
+      const missSort = vocabSortData.filter(i => !userSelections.vocabSort[i.id]);
+      const status = document.getElementById('vocab-status');
+      if (missOdd.length > 0 || missSort.length > 0) {
+        status.innerHTML = '<span class="text-amber-700 font-bold">Заповни всі пункти в частинах A та B.</span>';
+        return;
+      }
+      lockedSections.vocab = true;
+      let earned = 0;
+      vocabOddData.forEach(item => {
+        earned += evaluateGroup(document.getElementById(`grp-${item.id}`), userSelections.vocabOdd[item.id], item.answer, document.getElementById(`fb-${item.id}`));
+      });
+      vocabSortData.forEach(item => {
+        earned += evaluateGroup(document.getElementById(`grp-${item.id}`), userSelections.vocabSort[item.id], item.answer, document.getElementById(`fb-${item.id}`));
+      });
+      scores.vocab.earned = earned;
+      updateLiveScore();
+      const btn = document.getElementById('check-vocab-btn');
+      btn.disabled = true;
+      btn.textContent = 'Перевірено ✓';
+      btn.classList.add('opacity-60');
+      status.innerHTML = `<span class="text-slate-900 font-bold">Лексику зафіксовано: ${earned}/11.</span>`;
+    }
+
+    function checkVocabCloze() {
+      if (lockedSections.vocabChallenge) return;
+      const missing = vocabClozeData.filter(i => !userSelections.vocabCloze[i.id]);
+      const status = document.getElementById('vocab-cloze-status');
+      if (missing.length > 0) {
+        status.innerHTML = '<span class="text-amber-700 font-bold">Обери слово у всіх 7 реченнях перед перевіркою.</span>';
+        return;
+      }
+      lockedSections.vocabChallenge = true;
+      let earned = 0;
+      vocabClozeData.forEach(item => {
+        const sel = document.getElementById(`sel-${item.id}`);
+        const fb = document.getElementById(`fb-${item.id}`);
+        const chosen = userSelections.vocabCloze[item.id];
+        sel.disabled = true;
+        if (chosen === item.answer) {
+          earned++;
+          sel.className = 'px-3 py-1.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-sm font-bold text-emerald-800';
+          fb.innerHTML = '<span class="text-emerald-700 font-semibold">✓ Правильно!</span>';
+        } else {
+          sel.className = 'px-3 py-1.5 rounded-xl border-2 border-rose-500 bg-rose-50 text-sm font-bold text-rose-800';
+          fb.innerHTML = `<span class="text-rose-600 font-semibold">✕ Невірно.</span> Правильно: <strong>${item.answer}</strong>`;
+        }
+      });
+      scores.vocabChallenge.earned = earned;
+      updateLiveScore();
+      const btn = document.getElementById('check-vocab-cloze-btn');
+      btn.disabled = true;
+      btn.textContent = 'Перевірено ✓';
+      btn.classList.add('opacity-60');
+      status.innerHTML = `<span class="text-slate-900 font-bold">Context Cloze зафіксовано: ${earned}/7.</span>`;
+    }
+
+    function checkVocabNuance() {
+      if (lockedSections.vocabNuance) return;
+      const missing = vocabNuanceData.filter(i => !userSelections.vocabNuance[i.id]);
+      const status = document.getElementById('vocab-nuance-status');
+      if (missing.length > 0) {
+        status.innerHTML = '<span class="text-amber-700 font-bold">Обери слово у всіх 7 реченнях перед перевіркою.</span>';
+        return;
+      }
+      lockedSections.vocabNuance = true;
+      let earned = 0;
+      vocabNuanceData.forEach(item => {
+        const sel = document.getElementById(`sel-${item.id}`);
+        const fb = document.getElementById(`fb-${item.id}`);
+        const chosen = userSelections.vocabNuance[item.id];
+        sel.disabled = true;
+        if (chosen === item.answer) {
+          earned++;
+          sel.className = 'px-3 py-1.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-sm font-bold text-emerald-800';
+          fb.innerHTML = `<span class="text-emerald-700 font-semibold">✓ Правильно!</span> ${item.note}`;
+        } else {
+          sel.className = 'px-3 py-1.5 rounded-xl border-2 border-rose-500 bg-rose-50 text-sm font-bold text-rose-800';
+          fb.innerHTML = `<span class="text-rose-600 font-semibold">✕ Невірно.</span> Правильно: <strong>${item.answer}</strong>. ${item.note}`;
+        }
+      });
+      scores.vocabNuance.earned = earned;
+      updateLiveScore();
+      const btn = document.getElementById('check-vocab-nuance-btn');
+      btn.disabled = true;
+      btn.textContent = 'Перевірено ✓';
+      btn.classList.add('opacity-60');
+      status.innerHTML = `<span class="text-slate-900 font-bold">Collocations &amp; Nuance зафіксовано: ${earned}/7.</span>`;
+    }
+
+    function checkGrammar() {
+      if (lockedSections.grammar) return;
+      const missS = grammarSignData.filter(i => !userSelections.grammarSign[i.id]);
+      const missT = grammarSituationData.filter(i => !userSelections.grammarSit[i.id]);
+      const status = document.getElementById('grammar-status');
+      if (missS.length > 0 || missT.length > 0) {
+        status.innerHTML = '<span class="text-amber-700 font-bold">Обери відповіді у всіх 7 пунктах перед перевіркою.</span>';
+        return;
+      }
+      lockedSections.grammar = true;
+      let earned = 0;
+      grammarSignData.forEach(item => {
+        earned += evaluateGroup(document.getElementById(`grp-${item.id}`), userSelections.grammarSign[item.id], item.answer, document.getElementById(`fb-${item.id}`));
+      });
+      grammarSituationData.forEach(item => {
+        earned += evaluateGroup(document.getElementById(`grp-${item.id}`), userSelections.grammarSit[item.id], item.answer, document.getElementById(`fb-${item.id}`));
+      });
+      scores.grammar.earned = earned;
+      updateLiveScore();
+      const btn = document.getElementById('check-grammar-btn');
+      btn.disabled = true;
+      btn.textContent = 'Перевірено ✓';
+      btn.classList.add('opacity-60');
+      status.innerHTML = `<span class="text-slate-900 font-bold">Граматику зафіксовано: ${earned}/7.</span>`;
+    }
+
+    function checkGrammarTransform() {
+      if (lockedSections.grammarTransform) return;
+      const missing = grammarTransformData.filter(i => !userSelections.grammarTransform[i.id]);
+      const status = document.getElementById('grammar-transform-status');
+      if (missing.length > 0) {
+        status.innerHTML = '<span class="text-amber-700 font-bold">Обери еквівалент для всіх 6 правил перед перевіркою.</span>';
+        return;
+      }
+      lockedSections.grammarTransform = true;
+      let earned = 0;
+      grammarTransformData.forEach(item => {
+        earned += evaluateGroup(document.getElementById(`grp-${item.id}`), userSelections.grammarTransform[item.id], item.answer, document.getElementById(`fb-${item.id}`));
+      });
+      scores.grammarTransform.earned = earned;
+      updateLiveScore();
+      const btn = document.getElementById('check-grammar-transform-btn');
+      btn.disabled = true;
+      btn.textContent = 'Перевірено ✓';
+      btn.classList.add('opacity-60');
+      status.innerHTML = `<span class="text-slate-900 font-bold">Rule Transformations зафіксовано: ${earned}/6.</span>`;
+    }
+
+    function checkErrorCorrection() {
+      if (lockedSections.grammarError) return;
+      const missing = errorCorrectionData.filter(i => userSelections.errorWordIdx[i.id] === undefined);
+      const status = document.getElementById('error-status');
+      if (missing.length > 0) {
+        status.innerHTML = '<span class="text-amber-700 font-bold">Натисни на помилкове слово у всіх 7 реченнях перед перевіркою.</span>';
+        return;
+      }
+      lockedSections.grammarError = true;
+      let earned = 0;
+      errorCorrectionData.forEach(item => {
+        const card = document.getElementById(`fb-${item.id}`).parentElement;
+        const buttons = card.querySelectorAll('.err-word');
+        const fixInput = document.getElementById(`fix-input-${item.id}`);
+        const fb = document.getElementById(`fb-${item.id}`);
+        const chosenIdx = userSelections.errorWordIdx[item.id];
+        const fixVal = (userSelections.errorFixText[item.id] || '').toLowerCase().trim();
+
+        buttons.forEach((b, wi) => {
+          b.disabled = true;
+          b.classList.remove('selected');
+          if (wi === item.wrongIdx) b.classList.add('correct');
+          if (wi === chosenIdx && chosenIdx !== item.wrongIdx) b.classList.add('wrong');
+        });
+        fixInput.disabled = true;
+
+        const isWordOk = chosenIdx === item.wrongIdx;
+        const isFixOk = item.accept.includes(fixVal);
+
+        if (isWordOk && isFixOk) {
+          earned++;
+          fixInput.className = 'px-3 py-1.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-sm font-bold text-emerald-800 w-44';
+          fb.innerHTML = `<span class="text-emerald-700 font-semibold">✓ Правильно!</span> ${item.explanation}`;
+        } else {
+          fixInput.className = 'px-3 py-1.5 rounded-xl border-2 border-rose-500 bg-rose-50 text-sm font-bold text-rose-800 w-44';
+          fb.innerHTML = `<span class="text-rose-600 font-semibold">✕ Невірно.</span> Помилка в слові <strong>«${item.words[item.wrongIdx]}»</strong> → <strong>${item.displayCorrect}</strong>. ${item.explanation}`;
+        }
+      });
+      scores.grammarError.earned = earned;
+      updateLiveScore();
+      const btn = document.getElementById('check-error-btn');
+      btn.disabled = true;
+      btn.textContent = 'Перевірено ✓';
+      btn.classList.add('opacity-60');
+      status.innerHTML = `<span class="text-slate-900 font-bold">Error Correction зафіксовано: ${earned}/7.</span>`;
+    }
+
+    function checkVideo() {
+      if (lockedSections.video) return;
+      const missing = videoData.filter(i => !userSelections.video[i.id]);
+      const status = document.getElementById('video-status');
+      if (missing.length > 0) {
+        status.innerHTML = '<span class="text-amber-700 font-bold">Обери відповідь на всі 5 запитань.</span>';
+        return;
+      }
+      lockedSections.video = true;
+      let earned = 0;
+      videoData.forEach(item => {
+        earned += evaluateGroup(document.getElementById(`grp-${item.id}`), userSelections.video[item.id], item.answer, document.getElementById(`fb-${item.id}`));
+      });
+      scores.video.earned = earned;
+      updateLiveScore();
+      const btn = document.getElementById('check-video-btn');
+      btn.disabled = true;
+      btn.textContent = 'Перевірено ✓';
+      btn.classList.add('opacity-60');
+      status.innerHTML = `<span class="text-slate-900 font-bold">Аудіювання зафіксовано: ${earned}/5.</span>`;
+    }
+
+    function checkReading() {
+      if (lockedSections.reading) return;
+      const missing = readingData.filter(i => !userSelections.reading[i.id]);
+      const status = document.getElementById('reading-status');
+      if (missing.length > 0) {
+        status.innerHTML = '<span class="text-amber-700 font-bold">Обери відповідь для всіх 3 запитань.</span>';
+        return;
+      }
+      lockedSections.reading = true;
+      let earned = 0;
+      readingData.forEach(item => {
+        earned += evaluateGroup(document.getElementById(`grp-${item.id}`), userSelections.reading[item.id], item.answer, document.getElementById(`fb-${item.id}`));
+      });
+      scores.reading.earned = earned;
+      updateLiveScore();
+      const btn = document.getElementById('check-reading-btn');
+      btn.disabled = true;
+      btn.textContent = 'Перевірено ✓';
+      btn.classList.add('opacity-60');
+      status.innerHTML = `<span class="text-slate-900 font-bold">Читання зафіксовано: ${earned}/3.</span>`;
+    }
+
+    // ---------- SPEAKING TIMER & SMART CARD ----------
+    let timerSeconds = 300;
+    let timerInterval = null;
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('timer-toggle-btn');
+      const display = document.getElementById('timer-display');
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        if (btn) btn.textContent = 'Старт';
+        return;
+      }
+      if (btn) btn.textContent = 'Пауза';
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          if (display) display.textContent = formatTime(timerSeconds);
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          if (btn) btn.textContent = 'Час вийшов';
+        }
+      }, 1000);
+    }
+
+    // ---------- CITY PRACTICE PORTAL (CLOUD TRANSITION + SAME-PAGE IFRAME) ----------
+    const PRACTICE_GAME_URL = 'https://kyyttvb.github.io/giving-directions-game/';
+    let practiceVisited = false;
+
+    function launchCityPractice() {
+      const overlay = document.getElementById('cloud-transition');
+      const introCard = document.getElementById('practice-intro-card');
+      const embedWrap = document.getElementById('practice-embed-wrap');
+      const iframe = document.getElementById('practice-iframe');
+      const status = document.getElementById('practice-status');
+
+      overlay.classList.add('active');
+      overlay.setAttribute('aria-hidden', 'false');
+
+      setTimeout(() => {
+        introCard.classList.add('hidden');
+        embedWrap.classList.remove('hidden');
+        embedWrap.classList.add('practice-fullscreen');
+        if (!iframe.src || iframe.src === 'about:blank') {
+          iframe.src = PRACTICE_GAME_URL;
+        }
+        practiceVisited = true;
+        status.innerHTML = '<span class="text-teal-800 font-bold">☁️ Практика відкрита на весь екран. Коли завершиш — тисни «Перейти до підсумку».</span>';
+      }, 420);
+
+      setTimeout(() => {
+        overlay.classList.remove('active');
+        overlay.setAttribute('aria-hidden', 'true');
+      }, 1050);
+    }
+
+    function exitCityPracticeFullscreen() {
+      const embedWrap = document.getElementById('practice-embed-wrap');
+      embedWrap.classList.remove('practice-fullscreen');
+    }
+
+    function finishCityPracticeToSummary() {
+      exitCityPracticeFullscreen();
+      goToSlide(11);
+    }
+
+    function reloadCityPractice() {
+      const iframe = document.getElementById('practice-iframe');
+      iframe.src = 'about:blank';
+      requestAnimationFrame(() => {
+        iframe.src = PRACTICE_GAME_URL;
+      });
+    }
+
+    // ---------- SUMMARY ----------
+    function renderSummary() {
+      const entries = Object.values(scores);
+      const totalEarned = entries.reduce((s, x) => s + x.earned, 0);
+      const totalMax = entries.reduce((s, x) => s + x.total, 0);
+      const overallPct = Math.round((totalEarned / totalMax) * 100);
+
+      document.getElementById('summary-percent').textContent = `${overallPct}%`;
+      document.getElementById('summary-fraction').textContent = `${totalEarned} / ${totalMax} балів`;
+
+      const barsWrap = document.getElementById('summary-bars');
+      barsWrap.innerHTML = '';
+      const recsWrap = document.getElementById('summary-recommendations');
+      recsWrap.innerHTML = '';
+
+      let needsReviewCount = 0;
+
+      entries.forEach(item => {
+        const pct = Math.round((item.earned / item.total) * 100);
+        const color = pct >= 80 ? 'bg-emerald-500' : pct >= 60 ? 'bg-amber-500' : 'bg-rose-500';
+        const row = document.createElement('div');
+        row.innerHTML = `
+          <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+            <span>${item.label}</span>
+            <span>${item.earned}/${item.total} (${pct}%)</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-slate-200 overflow-hidden">
+            <div class="h-full ${color} bar-fill" style="width: ${pct}%;"></div>
+          </div>
+        `;
+        barsWrap.appendChild(row);
+
+        if (pct < 70) {
+          needsReviewCount++;
+          const li = document.createElement('li');
+          li.className = 'flex items-start gap-2';
+          li.innerHTML = `<span class="text-rose-500 font-bold">•</span><span><strong>${item.label}:</strong> ${item.advice}</span>`;
+          recsWrap.appendChild(li);
+        }
+      });
+
+      if (needsReviewCount === 0) {
+        recsWrap.innerHTML = '<li class="text-emerald-700 font-bold">🎉 Чудовий результат! Усі секції виконано на високому рівні (70%+).</li>';
+      }
+
+      if (practiceVisited) {
+        const pLi = document.createElement('li');
+        pLi.className = 'flex items-start gap-2 text-sky-800';
+        pLi.innerHTML = '<span class="font-bold">☁️</span><span><strong>City Practice:</strong> інтерактивну гру <em>Giving Directions</em> відкрито та пройдено в межах уроку.</span>';
+        recsWrap.appendChild(pLi);
+      }
+    }
+
+    // ---------- NAVIGATION ----------
+    function buildDots() {
+      const dots = document.getElementById('slide-dots');
+      dots.innerHTML = '';
+      for (let i = 0; i < TOTAL_SLIDES; i++) {
+        const b = document.createElement('button');
+        b.className = `h-2 rounded-full transition-all ${i === currentSlide ? 'w-7 bg-slate-900' : 'w-2 bg-slate-300 hover:bg-slate-400'}`;
+        b.title = `Слайд ${i + 1}`;
+        b.onclick = () => goToSlide(i);
+        dots.appendChild(b);
+      }
+    }
+
+    function goToSlide(index) {
+      if (index < 0 || index >= TOTAL_SLIDES) return;
+      if (index !== 10) {
+        exitCityPracticeFullscreen();
+      }
+      currentSlide = index;
+
+      const slides = document.querySelectorAll('.slide');
+      slides.forEach((s, i) => {
+        s.classList.toggle('active', i === currentSlide);
+      });
+
+      const activeSlide = slides[currentSlide];
+      const theme = activeSlide.dataset.theme;
+      const label = activeSlide.dataset.label;
+      document.body.className = `${theme} text-slate-800 flex flex-col min-h-screen`;
+      document.getElementById('header-slide-label').textContent = `Слайд ${currentSlide + 1} із ${TOTAL_SLIDES} · ${label}`;
+      document.getElementById('footer-counter').textContent = `${currentSlide + 1} / ${TOTAL_SLIDES}`;
+      document.getElementById('top-progress').style.width = `${((currentSlide + 1) / TOTAL_SLIDES) * 100}%`;
+
+      document.getElementById('prev-btn').disabled = currentSlide === 0;
+      document.getElementById('next-btn').disabled = currentSlide === TOTAL_SLIDES - 1;
+
+      buildDots();
+      if (currentSlide === 11) renderSummary();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function changeSlide(delta) {
+      goToSlide(currentSlide + delta);
+    }
+
+    // ---------- INIT ----------
+    window.addEventListener('DOMContentLoaded', () => {
+      renderWarmup();
+      renderVocab();
+      renderVocabCloze();
+      renderVocabNuance();
+      renderGrammar();
+      renderGrammarTransform();
+      renderErrorCorrection();
+      renderVideo();
+      renderReading();
+      goToSlide(0);
+    });
+  </script>
+</body>
+</html>
